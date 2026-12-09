@@ -22,7 +22,7 @@ Four colourful team cards, enormous scores, and buttons big enough to tap from t
 - **The crown** — the leading team is always marked, automatically. If teams are tied at the top, they all wear it.
 - **Winning target** — set a finish line and TeamPoints watches for the winner, banner and fanfare included.
 - **Scores auto-save** — refresh the page, close the tab, come back tomorrow: team names, scores and your target are still there, saved in your own browser.
-- **Careful reset** — **Reset scores** asks "Sure?" before it clears anything, so a stray tap never wipes a game.
+- **Careful reset** — **Reset scores** asks first in a pop-up before it clears anything, so a stray tap never wipes a game.
 - **Sounds you can switch off** — a little blip for every point and a fanfare for the win, with a Sound switch when the class needs quiet.
 
 ## Good to know
