@@ -529,7 +529,7 @@ export default function App() {
 
               {/* Champions banner */}
               {winners.length > 0 && (
-                <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-2.5 [@media(max-height:700px)]:py-1.5">
+                <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-2.5 [@media(max-height:700px)]:py-1.5">
                   <p className="flex items-center gap-2 text-lg font-bold text-amber-700 [@media(max-height:700px)]:text-base">
                     <Trophy className="size-5 shrink-0" />
                     {winnerLabel} wins!
@@ -542,7 +542,7 @@ export default function App() {
 
               {/* Controls */}
               <div className="flex shrink-0 flex-wrap items-end justify-center gap-x-6 gap-y-3">
-                <div className="flex flex-col items-start gap-1.5 [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:items-center">
+                <div className="flex flex-col items-start gap-2 [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:items-center">
                   <Label htmlFor="target">Winning target</Label>
                   <Select
                     value={String(target)}
@@ -677,7 +677,7 @@ export default function App() {
                           </span>
                         </div>
 
-                        <div className="flex w-full shrink-0 gap-2 pt-1">
+                        <div className="flex w-full shrink-0 gap-3 pt-1">
                           {[1, 5, 10].map((n) => (
                             <Button
                               key={n}

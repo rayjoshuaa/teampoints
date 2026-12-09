@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.2 — standard spacing pass
+
+- Gaps brought onto the family standard: the "Winning target"
+  label now sits 8px from its select, the points buttons on each
+  team card (+1/+5/+10/−1) are 12px apart, and the champions
+  banner's "Play again" button sits 24px from the winning text,
+  matching the toolbar's group spacing.
+- No behaviour changes: scoring, the leader crown, auto-save,
+  the reset modal and the toasts all work as before.
+
 ## v1.0.1 — modals for decisions, toasts for alerts
 
 - Reset scores now asks first in a modal: "Reset all scores?" —
