@@ -1,6 +1,6 @@
 # TeamPoints — Development Notes
 
-Technical notes for TeamPoints (v1.0.0, shadcn/ui). The public
+Technical notes for TeamPoints (v1.0.1, shadcn/ui). The public
 README.md is a teacher-facing guide; this file keeps the build
 details.
 
@@ -37,8 +37,19 @@ including `select.tsx` (copied unchanged from FairPick) and
 ## shadcn/ui components used
 
 - **Button** — +1 / +5 / +10 and −1 score buttons, Add team, Reset
-  scores / "Sure?", Play again, remove-team (ghost icon), how-to
-  trigger, fullscreen, footer portfolio link (`asChild`)
+  scores (the AlertDialog trigger), Play again, remove-team (ghost
+  icon), how-to trigger, fullscreen, footer portfolio link
+  (`asChild`)
+- **AlertDialog** (`AlertDialogTrigger`, `AlertDialogContent`,
+  `AlertDialogHeader`, `AlertDialogTitle`,
+  `AlertDialogDescription`, `AlertDialogFooter`,
+  `AlertDialogCancel`, `AlertDialogAction`) — the Reset scores
+  confirmation ("Reset all scores?", destructive action). Added
+  in v1.0.1 with the family rule: decisions in modals.
+- **Sonner** (`Toaster` from `ui/sonner`, `toast` from `sonner`)
+  — alerts as disappearing bottom-right toasts, mounted once at
+  the App root as `<Toaster position="bottom-right" />`. Added in
+  v1.0.1 with the same family rule.
 - **Card** (`CardHeader`, `CardContent`, `CardFooter`) — the
   one-screen panel holding the controls and the team grid
 - **Badge** — "Teacher Tools" eyebrow
@@ -61,7 +72,7 @@ including `select.tsx` (copied unchanged from FairPick) and
 Layout is Tailwind utility classes only, mirroring the template:
 the page shell is `h-svh` with the card filling the viewport
 height; the team grid takes the flexible space (`flex-1 min-h-0`)
-and the banner, controls and feedback line are fixed-height blocks
+and the banner and controls are fixed-height blocks
 above it, so state changes never move the layout. The score font
 is sized from the grid itself — the grid carries
 `[container-type:size]` and the score uses
@@ -102,10 +113,12 @@ glassmorphism: `src/index.css` is the shadcn-generated theme file
   the old one), Esc cancels.
 - **Remove** — the quiet X on each card, rendered only while more
   than two teams remain (the vanilla minimum). No confirmation;
-  the feedback line names the removed team.
-- **Reset scores** — two-step: the button turns into a destructive
-  "Sure?" for three seconds; only the second click zeroes every
-  score and clears any winner.
+  a toast names the removed team ("{Team} removed.").
+- **Reset scores** — a decision, so it opens an AlertDialog
+  ("Reset all scores? — Every team's score goes back to 0. Team
+  names stay."); only the destructive confirm zeroes every score
+  and clears any winner, followed by a "Scores reset." toast.
+  (v1.0.0 used a two-step "Sure?" button; replaced in v1.0.1.)
 
 ## Winning and the fanfare
 
@@ -146,8 +159,10 @@ glassmorphism: `src/index.css` is the shadcn-generated theme file
   "TeamPoints | {Team} wins!" while the champions banner shows.
 - Screen-reader `aria-live` announcements on wins, teams added or
   removed, and resets only — never on score changes.
-- The feedback line under the controls is a permanently reserved
-  slot, so messages never shift the layout.
+- Alerts are Sonner toasts in the bottom-right corner (~3.5s):
+  "{Team} added.", "{Team} removed.", "Scores reset." Until
+  v1.0.0 they sat in a reserved feedback line under the controls;
+  the line was removed in v1.0.1, so nothing shifts the layout.
 - Fullscreen button and a How to use dialog; footer "© 2026 Ray
   Joshua. All rights reserved." linking to the portfolio.
 
@@ -171,4 +186,4 @@ npm run preview  # preview the production build
 
 ## Version
 
-v1.0.0 — see `CHANGELOG.md`.
+v1.0.1 — see `CHANGELOG.md`.

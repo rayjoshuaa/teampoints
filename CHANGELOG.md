@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.1 — modals for decisions, toasts for alerts
+
+- Reset scores now asks first in a modal: "Reset all scores?" —
+  Cancel, or the destructive "Reset scores" button. The old
+  two-step "Sure?" button is gone; scores reset only after the
+  confirm.
+- The feedback line under the controls is gone. Alerts are now
+  toasts in the bottom-right corner that disappear on their own:
+  "{Team} added.", "{Team} removed." and "Scores reset."
+- Play again on the champions banner still resets directly (it is
+  the win flow's own restart) and confirms with a "Scores reset."
+  toast. Screen-reader announcements are unchanged.
+
 ## v1.0.0 — first release
 
 - The board: four team cards to start (Red Pandas, Blue Whales,
