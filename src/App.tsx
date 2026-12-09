@@ -9,6 +9,19 @@ import {
   X,
 } from "lucide-react"
 
+import { toast } from "sonner"
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
@@ -31,6 +44,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
+import { Toaster } from "@/components/ui/sonner"
 import { Switch } from "@/components/ui/switch"
 import {
   Tooltip,
@@ -195,11 +209,9 @@ export default function App() {
   const [teams, setTeams] = useState<Team[]>(initial.teams)
   const [target, setTarget] = useState<number>(initial.target)
   const [sound, setSound] = useState(true)
-  const [feedback, setFeedback] = useState("")
   const [announce, setAnnounce] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState("")
-  const [confirmReset, setConfirmReset] = useState(false)
   const [bump, setBump] = useState<{ id: string; at: number } | null>(null)
   const [reducedMotion] = useState(
     () =>
@@ -211,7 +223,6 @@ export default function App() {
   const soundRef = useRef(sound)
   soundRef.current = sound
   const audioRef = useRef<AudioContext | null>(null)
-  const confirmTimerRef = useRef<number | null>(null)
   const bumpTimerRef = useRef<number | null>(null)
   // The winner label that has already been celebrated, so the fanfare
   // plays once per win — and never on page load (vanilla behaviour).
@@ -341,7 +352,7 @@ export default function App() {
       COLOR_ORDER.find((c) => !usedColors.includes(c)) ??
       COLOR_ORDER[teams.length % COLOR_ORDER.length]
     setTeams((prev) => [...prev, { id: newId(), name, score: 0, color }])
-    setFeedback(`${name} added.`)
+    toast(`${name} added.`, { duration: 3500 })
     setAnnounce(`${name} added`)
   }, [teams])
 
@@ -352,7 +363,7 @@ export default function App() {
       if (!team) return
       if (editingId === id) setEditingId(null)
       setTeams((prev) => prev.filter((t) => t.id !== id))
-      setFeedback(`${team.name} removed.`)
+      toast(`${team.name} removed.`, { duration: 3500 })
       setAnnounce(`${team.name} removed`)
     },
     [teams, editingId]
@@ -362,27 +373,17 @@ export default function App() {
     setTeams((prev) => prev.map((t) => ({ ...t, score: 0 })))
   }, [])
 
-  const onResetClick = useCallback(() => {
-    if (!confirmReset) {
-      setConfirmReset(true)
-      if (confirmTimerRef.current)
-        window.clearTimeout(confirmTimerRef.current)
-      confirmTimerRef.current = window.setTimeout(
-        () => setConfirmReset(false),
-        3000
-      )
-      return
-    }
-    if (confirmTimerRef.current) window.clearTimeout(confirmTimerRef.current)
-    setConfirmReset(false)
+  // Reset runs only from the AlertDialog confirm — never directly
+  // from the toolbar button.
+  const confirmResetScores = useCallback(() => {
     resetScores()
-    setFeedback("Scores reset to zero.")
+    toast("Scores reset.", { duration: 3500 })
     setAnnounce("Scores reset")
-  }, [confirmReset, resetScores])
+  }, [resetScores])
 
   const playAgain = useCallback(() => {
     resetScores()
-    setFeedback("Scores reset. Play again!")
+    toast("Scores reset.", { duration: 3500 })
     setAnnounce("Scores reset. Play again!")
   }, [resetScores])
 
@@ -420,7 +421,8 @@ export default function App() {
         t.tagName === "SELECT"
       )
         return
-      if (t.closest && t.closest('[role="dialog"]')) return
+      if (t.closest && t.closest('[role="dialog"], [role="alertdialog"]'))
+        return
       if (t.closest && t.closest('[role="combobox"]')) return
       toggleFullscreen()
     }
@@ -430,7 +432,6 @@ export default function App() {
 
   useEffect(
     () => () => {
-      if (confirmTimerRef.current) window.clearTimeout(confirmTimerRef.current)
       if (bumpTimerRef.current) window.clearTimeout(bumpTimerRef.current)
     },
     []
@@ -578,17 +579,31 @@ export default function App() {
                   <Plus /> Add team
                 </Button>
 
-                <Button
-                  variant={confirmReset ? "destructive" : "outline"}
-                  onClick={onResetClick}
-                >
-                  <RotateCcw /> {confirmReset ? "Sure?" : "Reset scores"}
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline">
+                      <RotateCcw /> Reset scores
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Reset all scores?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Every team's score goes back to 0. Team names stay.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        variant="destructive"
+                        onClick={confirmResetScores}
+                      >
+                        Reset scores
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
-
-              <p className="flex min-h-5 w-full shrink-0 items-center justify-center text-center text-sm text-muted-foreground">
-                {feedback || "\u00A0"}
-              </p>
 
               {/* Team grid */}
               <div
@@ -720,6 +735,7 @@ export default function App() {
           . All rights reserved.
         </footer>
       </div>
+      <Toaster position="bottom-right" />
     </TooltipProvider>
   )
 }
